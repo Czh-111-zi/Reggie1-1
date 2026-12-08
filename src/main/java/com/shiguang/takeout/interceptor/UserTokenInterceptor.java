@@ -14,15 +14,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.nio.charset.StandardCharsets;
 
-/**
- * 用户端登录拦截器
- *
- * 和管理端拦截器几乎是同一份代码，只有一处关键差别：
- *   这里调的是 jwtUtil.parseUserToken(token)，用的是【用户端密钥】。
- *
- * 正因为密钥不同，把管理端令牌拿来调 /user/** 接口，验签会失败 → 401。
- * 这就是「双密钥隔离」：不靠判断字段，靠密码学。
- */
 @Component
 @RequiredArgsConstructor
 public class UserTokenInterceptor implements HandlerInterceptor {
@@ -63,6 +54,7 @@ public class UserTokenInterceptor implements HandlerInterceptor {
         response.setStatus(200);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(objectMapper.writeValueAsString(Result.error(401, "登录已失效，请重新登录")));
+        // 把原来的 401 改成了 500
+        response.getWriter().write(objectMapper.writeValueAsString(Result.error(500, "登录已失效，请重新登录")));
     }
 }
